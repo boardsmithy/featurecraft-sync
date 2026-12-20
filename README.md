@@ -118,7 +118,9 @@ Email support@boardsmithy.com. Never send us your API token.
   as later steps in the same workflow or give them their own schedule.
 - API tokens expire. GitHub shows the run as failed when that happens; create a new token and update the secret.
 
-## Copyright
+## Licence
 
-Copyright 2026 BoardSmithy. FeatureCraft customers may use this add-on in their own repositories.
+This add-on is free to use, change and share under the [MIT licence](LICENSE). The licence covers this add-on only, not the
+FeatureCraft app for Jira.
+
 Atlassian and Jira are trademarks of Atlassian. GitHub is a trademark of GitHub, Inc. BoardSmithy is not part of either.
