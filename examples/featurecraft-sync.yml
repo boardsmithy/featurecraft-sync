@@ -1,0 +1,37 @@
+# Copy this file to .github/workflows/featurecraft-sync.yml in your repository.
+name: Sync scenarios from Jira
+
+on:
+  schedule:
+    - cron: '17 * * * *' # once an hour
+  workflow_dispatch: # adds a "Run workflow" button on the Actions tab
+
+permissions:
+  contents: write # needed to commit the .feature files
+
+concurrency: featurecraft-sync
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - id: sync
+        uses: boardsmithy/featurecraft-sync@v1
+        with:
+          mode: sync # or two-way
+          site: https://your-team.atlassian.net
+          projects: SHOP
+          folder: features/jira
+          email: ${{ secrets.JIRA_EMAIL }}
+          api-token: ${{ secrets.JIRA_API_TOKEN }}
+
+      - name: Commit the changes
+        if: steps.sync.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add --all features/jira
+          git commit -m "Sync scenarios from Jira"
+          git push

@@ -1,0 +1,39 @@
+# Runs your tests and shows the results on each scenario in Jira.
+# Copy this file to .github/workflows/featurecraft-tests.yml and change the lines marked "change".
+name: Test the scenarios
+
+on:
+  push:
+    branches: [main] # change: your main branch. Results from other branches would replace its results in Jira.
+  schedule:
+    - cron: '43 * * * *' # once an hour, so scenarios synced from Jira are tested too
+  workflow_dispatch: # adds a "Run workflow" button on the Actions tab
+
+permissions:
+  contents: read
+
+concurrency: featurecraft-tests
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # change: set up and run your own tests, and have them write a Cucumber JSON report
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npx cucumber-js features/jira --format json:reports/cucumber.json
+
+      - name: Show the results in Jira
+        if: ${{ !cancelled() }} # also when a test failed
+        uses: boardsmithy/featurecraft-sync@v1
+        with:
+          mode: results
+          reports: reports/*.json
+          site: https://your-team.atlassian.net # change
+          projects: SHOP # change
+          email: ${{ secrets.JIRA_EMAIL }}
+          api-token: ${{ secrets.JIRA_API_TOKEN }}

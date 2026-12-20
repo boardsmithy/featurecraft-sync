@@ -1,0 +1,46 @@
+name: FeatureCraft Git sync
+description: Keep BDD scenarios from FeatureCraft for Jira and your .feature files in step, and send test results back to Jira.
+author: BoardSmithy
+branding:
+  icon: check-square
+  color: blue
+inputs:
+  mode:
+    description: '"sync" saves scenarios as .feature files. "two-way" also saves your Git changes in Jira as drafts. "results" sends a test report to Jira.'
+    default: sync
+  reports:
+    description: For mode "results", the Cucumber JSON report. Separate several with commas, or use a wildcard such as reports/*.json.
+  browser:
+    description: For mode "results", the browser or device of this run, for example Safari. Each one keeps its own result.
+  site:
+    description: Your Jira address, for example https://your-team.atlassian.net
+    required: true
+  email:
+    description: Email of the Atlassian account that owns the API token
+    required: true
+  api-token:
+    description: Atlassian API token. Always pass it from a GitHub secret.
+    required: true
+  scoped-token:
+    description: Set to "true" if the API token was created with scopes
+    default: 'false'
+  projects:
+    description: Jira project keys, separated by commas, for example SHOP,PAY
+    required: true
+  folder:
+    description: Folder for the .feature files, inside the repository
+    default: features/jira
+  only-approved:
+    description: Set to "false" to include drafts too
+    default: 'true'
+  allow-empty:
+    description: Set to "true" to let a run remove every synced file when Jira returns no scenarios
+    default: 'false'
+outputs:
+  changed:
+    description: '"true" when any file was added, updated or removed'
+  summary:
+    description: One line saying what changed
+runs:
+  using: node24
+  main: main.mjs
